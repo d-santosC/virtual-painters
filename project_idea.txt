@@ -1,0 +1,20 @@
+"Pintores Virtuais":
+
+-> Em vez de simular seres vivos a tentar sobreviver, simular agentes "artistas" numa tela 2D que pintam rastos de cores enquanto se movem e interagem.
+-> Cada agente tem um genoma básico que define regras de movimento (ex: virar à esquerda se vir a cor de outro agente, mudar de cor quando cruza o seu próprio rasto, etc...). Tentar usar Algoritmo Genético para evoluir os agentes que tenham uma "pintura" com simetria ou + diversidade de cores.
+-> Ver a evolução da arte no espaço ao longo das gerações
+
+Matéria:
+
+- EA: Com genótipo vs fenótipo, mutação, crossover e fitness. O dna de cada agente (pintor) codifica as suas regras de comportamento (ex: velocidade, ângulo de rotação ao detetar uma cor, cor que pinta e probabilidade de mudar de direção).
+
+- Self-organised systems: Não há nenhum coordenador central a ditar a imagem que vai ser criada. A pintura final é um comportamento emergente, vem apenas das interações individuais de cada agente com a tela
+
+- Stigmergy/swarm models: Os agentes interagem entre si alterando o ambiente (deixando tinta na tela) e reagindo à tinta deixada pelos outros agentes.
+
+
+Prática:
+
+- Python 
+- a tela é uma matriz 2D de píxeis (como nos autómatos celulares) e os pintores são agentes com posições (x, y) que mudam a cor das células onde passam.
+- Visualizar a evolução da tela ao longo das gerações.
