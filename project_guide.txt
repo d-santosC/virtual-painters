@@ -1,0 +1,88 @@
+GA a utilizar: DEAP (pip install deap)
+* o DEAP inclui nativamente seleção por torneio (selTournament), crossover uniforme (cxUniform) e mutação gaussiana (mutGaussian, permitindo inclusive definir um desvio-padrão diferente para cada gene do genoma), além de facilitar a avaliação paralela com multiprocessing.
+
+Número de agentes: N = 10 (na literatura de pintura por swarm com algoritmos genéticos, costumam usar-se entre 4 e 9 agentes para que a evolução não fique demasiado lenta)
+
+Tamanho da tela: 128 x 128
+Cor da Tela: Branco (255, 255, 255)
+
+Bordas: agentes dão a volta à tela (wrap-around toroidal)
+
+Local Color: vizinhança 3x3
+
+fitness = w1 * simetria + w2 * diversidade + w3 * cobertura
+
+Passos da simulação (T): 400 passos
+
+Níveis de stigmergy (s): [1.0, 0.8, 0.6, 0.4, 0.2, 0.0]
+
+---------------------------------------------------------------------
+Estrutura Exata do Genoma (9 genes):
+
+| Índice | Gene | Intervalo (min, max) | sigma |
+| ------ | ---- | ---------------------- | ------- |
+|   0    | cor_R | (0.0, 255.0) | 25.0 |
+|   1    | cor_G | (0.0, 255.0) | 25.0 |
+|   2    | cor_B | (0.0, 255.0) | 25.0 |
+|   3    | mix_ratio | (0.0, 1.0) | 0.1 |
+|   4    | speed | (1.0, 3.0) | 0.25 |
+|   5    | response_threshold | (0.0, 1.0) | 0.1 |
+|   6    | rotation_angle | (-3.1416, 3.1416) | 0.5 |
+|   7    | prob_change_direction | (0.0, 1.0) | 0.1 |
+|   8    | random_rotation_angle | (0.0, 3.1416) | 0.35 |
+
+---------------------------------------------------------------------
+Avaliação e fitness:
+
+- Simetria espacial (symmetry): média entre a simetria de reflexão horizontal e vertical (1.0 - erro_absoluto_medio / 255.0)
+- Diversidade e equilíbrio de cores (diversity): entropia de Shannon da distribuição de cores na tela pintada, normalizada pelo máximo teórico para ficar em [0.0, 1.0]
+- Cobertura (coverage): fração de píxeis cujo valor deixou de ser branco (255, 255, 255)
+
+Pesos iniciais:
+- w1 = 0.4 (simetria)
+- w2 = 0.4 (diversidade de cores)
+- w3 = 0.2 (cobertura, peso menor para evitar que o GA recompense apenas "pintar a tela toda" sem estrutura)
+
+---------------------------------------------------------------------
+Parâmetros Iniciais do DEAP:
+
+- Tamanho da população: 40 indivíduos 
+- Número de gerações: 60 
+- Seleção (tools.selTournament): tournsize=3
+- Crossover (tools.cxUniform): probabilidade de cruzamento "cxpb=0.7", probabilidade por gene "indpb=0.5"
+- Mutação (tools.mutGaussian): probabilidade de mutação "mutpb=0.25", "mu=0.0", "sigma=[25.0, 25.0, 25.0, 0.1, 0.25, 0.1, 0.5, 0.1, 0.35]", probabilidade por gene "indpb=0.2"
+- Nota do DEAP: A função registada no "toolbox" deve devolver um tuplo "(score,)" porque o DEAP espera sempre tuplos para maximização ("weights=(1.0,)").
+
+---------------------------------------------------------------------
+
+Etapa 1:
+
+- Ambiente e agentes (simulation.py):
+
+ * Tela 2D: criar a grelha 2D RGB em numpy que funciona como memória ambiental partilhada
+
+ * Agentes e genoma: implementar a população de N agentes com estado (xi, yi, θi) e a função de comportamento f_agente: (Local Color, Genome, s) -> (Δθ, Paint Color). O genoma codifica os parâmetros comportamentais,  limiares de resposta, taxas de rotação, ratius de mistura de cores, velocidade, cor a pintar e probabilidade de mudar de direção
+
+ * Controlo de stigmergy (s): implementar o parâmetro s que define a probabilidade de o agente usar a informação local da tela nas suas decisões
+
+ * Correr a simulação com um genoma gerado aleatoriamente e verificar se devolve uma matriz RGB válida após T passos
+
+- Métricas de fitness e visualização (evaluation.py):
+
+ * Função de fitness: implementar as três métricas definidas na proposta para avaliar qualquer matriz RGB
+    1. Spatial Symmetry (simetria de reflexão horizontal e vertical)
+    2. Color Diversity and Balance (entropia da distribuição de cores)
+    3. Coverage (proporção da tela modificada pelos agentes)
+
+ * Visualização: Criar as funções de renderização, gráficos e gravação de imagens com matplotlib e pillow
+
+ * Criar matrizes numpy sintéticas (por exemplo uma tela em branco, uma tela simétrica e uma tela com ruído aleatório) para validar se as métricas dão pontuações coerentes
+
+Etapa 2 - integração com o GA (evolution.py)
+
+ * Ligar a simulação à biblioteca GA , configurando a inicialização da população de genomas, a chamada à simulação + fitness e a reprodução (torneio, crossover uniforme e mutação gaussiana). Calibrar na prática os valores de N, T, tamanho da tela, tamanho da população e número de gerações conforme o tempo de execução.
+
+Etapa 3 - experiências e análise comparativa
+
+ * Testar 6 níveis de stigmergy: 100%, 80%, 60%, 40%, 20% e 0%
+
